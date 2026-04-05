@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { ConversationList } from "@/components/conversation-list";
@@ -17,16 +17,22 @@ export default function ChatLayout({
   const router = useRouter();
   const supabase = createClient();
 
-  const fetchConversations = async () => {
+  const fetchConversations = useCallback(async () => {
     const res = await fetch("/api/conversations");
     if (res.ok) {
       const data = await res.json();
       setConversations(data);
     }
-  };
+  }, []);
 
   useEffect(() => {
-    fetchConversations();
+    let ignore = false;
+    fetch("/api/conversations")
+      .then((res) => res.ok ? res.json() : [])
+      .then((data) => {
+        if (!ignore) setConversations(data);
+      });
+    return () => { ignore = true; };
   }, []);
 
   const handleNewChat = async () => {
