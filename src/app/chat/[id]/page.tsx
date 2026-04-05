@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { useChat } from "ai/react";
+import { useEffect, useRef, useMemo } from "react";
+import { useChat } from "@ai-sdk/react";
+import { TextStreamChatTransport } from "ai";
 import { useParams } from "next/navigation";
 import { ChatMessage } from "@/components/chat-message";
 import { ChatInput } from "@/components/chat-input";
@@ -12,10 +13,20 @@ export default function ConversationPage() {
   const { id } = useParams<{ id: string }>();
   const bottomRef = useRef<HTMLDivElement>(null);
 
-  const { messages, append, isLoading, setMessages } = useChat({
-    api: "/api/chat",
-    body: { conversationId: id },
+  const transport = useMemo(
+    () =>
+      new TextStreamChatTransport({
+        api: "/api/chat",
+        body: { conversationId: id },
+      }),
+    [id]
+  );
+
+  const { messages, sendMessage, status, setMessages } = useChat({
+    transport,
   });
+
+  const isLoading = status === "streaming" || status === "submitted";
 
   // Load existing messages from DB
   useEffect(() => {
@@ -26,8 +37,9 @@ export default function ConversationPage() {
         setMessages(
           dbMessages.map((m) => ({
             id: m.id,
-            role: m.role,
+            role: m.role as "user" | "assistant",
             content: m.content,
+            parts: [{ type: "text" as const, text: m.content }],
           }))
         );
       }
@@ -41,7 +53,7 @@ export default function ConversationPage() {
   }, [messages]);
 
   const handleSendMessage = (message: string) => {
-    append({ role: "user", content: message });
+    sendMessage({ text: message });
   };
 
   return (
@@ -55,13 +67,19 @@ export default function ConversationPage() {
               </p>
             </div>
           )}
-          {messages.map((message) => (
-            <ChatMessage
-              key={message.id}
-              role={message.role as "user" | "assistant"}
-              content={message.content}
-            />
-          ))}
+          {messages.map((message) => {
+            const textContent = message.parts
+              .filter((p): p is { type: "text"; text: string } => p.type === "text")
+              .map((p) => p.text)
+              .join("");
+            return (
+              <ChatMessage
+                key={message.id}
+                role={message.role as "user" | "assistant"}
+                content={textContent}
+              />
+            );
+          })}
           <div ref={bottomRef} />
         </div>
       </ScrollArea>
