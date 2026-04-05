@@ -30,15 +30,16 @@ export function ChatInput({ onSubmit, isLoading }: ChatInputProps) {
   return (
     <form
       onSubmit={handleSubmit(onFormSubmit)}
-      className="border-t bg-background p-4"
+      className="border-t bg-background p-3 md:p-4"
     >
       <div className="mx-auto flex max-w-3xl gap-2">
-        <div className="flex-1">
+        <div className="flex-1 min-w-0">
           <Input
             {...register("message")}
             placeholder="Type your message..."
             disabled={isLoading}
             autoComplete="off"
+            className="text-base md:text-sm"
           />
           {errors.message && (
             <p className="mt-1 text-xs text-destructive">
@@ -46,8 +47,8 @@ export function ChatInput({ onSubmit, isLoading }: ChatInputProps) {
             </p>
           )}
         </div>
-        <Button type="submit" disabled={isLoading}>
-          {isLoading ? "Sending..." : "Send"}
+        <Button type="submit" disabled={isLoading} className="shrink-0">
+          {isLoading ? "..." : "Send"}
         </Button>
       </div>
     </form>

@@ -10,11 +10,13 @@ import type { Conversation } from "@/lib/types";
 interface ConversationListProps {
   conversations: Conversation[];
   onNewChat: () => void;
+  onSelect?: () => void;
 }
 
 export function ConversationList({
   conversations,
   onNewChat,
+  onSelect,
 }: ConversationListProps) {
   const pathname = usePathname();
 
@@ -31,6 +33,7 @@ export function ConversationList({
             <Link
               key={conv.id}
               href={`/chat/${conv.id}`}
+              onClick={onSelect}
               className={cn(
                 "block rounded-md px-3 py-2 text-sm truncate hover:bg-accent",
                 pathname === `/chat/${conv.id}` && "bg-accent"

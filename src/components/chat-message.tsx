@@ -12,7 +12,7 @@ export function ChatMessage({ role, content }: ChatMessageProps) {
   return (
     <div
       className={cn(
-        "flex gap-3 px-4 py-6",
+        "flex gap-3 px-3 py-4 md:px-4 md:py-6",
         role === "assistant" && "bg-muted/50"
       )}
     >
